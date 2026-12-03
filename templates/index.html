@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A simple personal expense tracker to record and review spending.">
+    <title>PennyWise | Expense Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="page-shell">
+        <header class="topbar">
+            <a class="brand" href="/">
+                <span class="brand-mark">₹</span>
+                <span>PennyWise<small>PERSONAL FINANCE</small></span>
+            </a>
+            <span class="top-note"><span class="live-dot"></span> Your money, in focus</span>
+        </header>
+
+        <main>
+            <section class="welcome">
+                <div>
+                    <p class="eyebrow">YOUR FINANCIAL OVERVIEW</p>
+                    <h1>Track your spending.<br><span>Own your goals.</span></h1>
+                    <p class="welcome-copy">A clearer picture of where your money goes, one expense at a time.</p>
+                </div>
+                <div class="welcome-art" aria-hidden="true">
+                    <div class="art-circle"></div>
+                    <div class="art-card"><span>MONTHLY SPENDING</span><strong>₹</strong><i>↗</i></div>
+                </div>
+            </section>
+
+            <section class="summary-grid" aria-label="Expense summary">
+                <article class="summary-card primary-card">
+                    <div class="summary-top"><span>Total expenses</span><span class="summary-icon">₹</span></div>
+                    <strong id="totalAmount">₹0.00</strong>
+                    <small>All recorded expenses</small>
+                </article>
+                <article class="summary-card">
+                    <div class="summary-top"><span>This month</span><span class="summary-icon lavender">▦</span></div>
+                    <strong id="monthAmount">₹0.00</strong>
+                    <small>Spending this month</small>
+                </article>
+                <article class="summary-card">
+                    <div class="summary-top"><span>Today</span><span class="summary-icon peach">◷</span></div>
+                    <strong id="todayAmount">₹0.00</strong>
+                    <small>Today's spending</small>
+                </article>
+                <article class="summary-card">
+                    <div class="summary-top"><span>Transactions</span><span class="summary-icon mint">▤</span></div>
+                    <strong id="expenseCount">0</strong>
+                    <small>Total entries recorded</small>
+                </article>
+            </section>
+
+            <section class="content-grid">
+                <section class="panel form-panel">
+                    <div class="section-heading">
+                        <div><p class="eyebrow">STAY ON TOP OF IT</p><h2 id="formTitle">Add an expense</h2></div>
+                        <span class="heading-symbol">＋</span>
+                    </div>
+                    <form id="expenseForm" novalidate>
+                        <label for="description">Expense description</label>
+                        <input id="description" name="description" type="text" maxlength="80"
+                               placeholder="e.g. Lunch with friends" required>
+                        <div class="field-row">
+                            <div class="field">
+                                <label for="amount">Amount (₹)</label>
+                                <input id="amount" name="amount" type="number" min="0.01" max="100000000"
+                                       step="0.01" placeholder="0.00" required>
+                            </div>
+                            <div class="field">
+                                <label for="category">Category</label>
+                                <select id="category" name="category" required>
+                                    {% for category in categories %}
+                                    <option value="{{ category }}">{{ category }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <label for="expenseDate">Date</label>
+                        <input id="expenseDate" name="expense_date" type="date" required>
+                        <p class="form-error" id="formError" role="alert"></p>
+                        <div class="form-actions">
+                            <button class="button button-primary" id="submitButton" type="submit">＋ Add expense</button>
+                            <button class="button button-quiet hidden" id="cancelEdit" type="button">Cancel</button>
+                        </div>
+                    </form>
+                    <div class="form-tip"><span>✦</span> Small steps today make better money habits tomorrow.</div>
+                </section>
+
+                <section class="panel report-panel">
+                    <div class="section-heading">
+                        <div><p class="eyebrow">UNDERSTAND YOUR HABITS</p><h2>Monthly report</h2></div>
+                        <span class="heading-symbol report-symbol">▥</span>
+                    </div>
+                    <div class="filter-row">
+                        <div class="field">
+                            <label for="filterMonth">Month</label>
+                            <select id="filterMonth">
+                                <option value="">All months</option>
+                                {% for n, name in [(1,'January'),(2,'February'),(3,'March'),(4,'April'),(5,'May'),(6,'June'),(7,'July'),(8,'August'),(9,'September'),(10,'October'),(11,'November'),(12,'December')] %}
+                                <option value="{{ '%02d'|format(n) }}">{{ name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="filterYear">Year</label>
+                            <select id="filterYear"></select>
+                        </div>
+                    </div>
+                    <div class="report-total">
+                        <span>Filtered spending</span>
+                        <strong id="filteredTotal">₹0.00</strong>
+                    </div>
+                    <div class="category-heading"><h3>Category breakdown</h3><span>Selected period</span></div>
+                    <div id="categoryBreakdown" class="category-list">
+                        <p class="empty-small">No category data for this period yet.</p>
+                    </div>
+                    <button class="button button-outline export-button" id="exportButton" type="button">↓ Download CSV report</button>
+                </section>
+            </section>
+
+            <section class="panel transactions-panel">
+                <div class="transactions-heading">
+                    <div><p class="eyebrow">YOUR RECORDS</p><h2>Recent transactions</h2></div>
+                    <span class="record-count" id="recordCount">0 records</span>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>DESCRIPTION</th><th>CATEGORY</th><th>DATE</th><th>AMOUNT</th><th>ACTIONS</th></tr></thead>
+                        <tbody id="expenseTable">
+                            <tr><td colspan="5" class="empty-state">No expenses yet. Add your first expense above.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            <p class="footer-note">Made for mindful spending <span>♥</span> &nbsp;·&nbsp; Your records stay in your local database.</p>
+        </main>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
